@@ -2,6 +2,10 @@
 
 Paste a paper abstract and get a Figure 1 (a visual abstract) as editable **TikZ** you can drop into a LaTeX paper.
 
+![Example output: a visual abstract of "Attention Is All You Need"](docs/example.png)
+
+*Made from [`examples/transformer.txt`](examples/transformer.txt). The whole figure is TikZ, generated for $0.60 in about 4 minutes.*
+
 How it works:
 
 1. An LLM sketches the layout of the figure as an ASCII diagram.
@@ -58,9 +62,11 @@ Click **Download → zip**. The zip contains `figure_body.tex`, any icon images,
 
 The figure is drawn at its final width (7 in by default, set in the UI), so don't scale it.
 
+**Check the text before you use it.** The image model sometimes misspells a word or garbles a phrase, and the tracing copies it. In the example above it wrote "linke" and "No attention only", and both were fixed by editing the TikZ by hand (the app has a TikZ tab for this).
+
 ## Cost
 
-You pay OpenRouter per figure, usually **about $0.75–1.50**. The app shows the running cost as it goes. Most of the cost comes from the tracing and refine passes, so lower the number of refine passes or pick a cheaper model in the options to spend less.
+You pay OpenRouter per figure, usually **about $0.60–1.50**. The app shows the running cost as it goes. Most of the cost comes from the tracing and refine passes, so lower the number of refine passes or pick a cheaper model in the options to spend less.
 
 ## Command line
 
