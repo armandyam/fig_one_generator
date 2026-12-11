@@ -1,0 +1,14 @@
+Example input, written in plain words from the abstract of
+"Attention Is All You Need" (Vaswani et al., 2017, https://arxiv.org/abs/1706.03762).
+
+Most models that translate one sequence into another (for example, English into German) use an
+encoder and a decoder built from recurrent or convolutional neural networks, connected by an
+attention mechanism. We propose the Transformer, a simpler architecture that drops recurrence and
+convolutions completely and relies only on attention. Because it does not process words one after
+another, it can be trained in parallel and needs far less training time.
+
+On the WMT 2014 English-to-German translation task the Transformer reaches 28.4 BLEU, more than
+2 BLEU above the best previous results, including ensembles. On WMT 2014 English-to-French it sets
+a new single-model state of the art of 41.8 BLEU after training for 3.5 days on eight GPUs, a small
+fraction of the training cost of earlier models. It also works well on English constituency
+parsing, showing that it generalizes to other tasks.

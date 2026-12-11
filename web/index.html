@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure One Generator</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#172033;--mute:#6b7280;--line:#dfe3ea;--pri:#0A4387;--pri2:#EDF6FE;--acc:#B51D1A;--ok:#1a7f4b;--warn:#b7791f}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);height:100vh;display:flex;overflow:hidden}
+#left{width:380px;min-width:320px;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;overflow:auto}
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+h1{font-size:15px;margin:0;padding:14px 16px;border-bottom:1px solid var(--line);letter-spacing:.02em}
+.sec{padding:12px 16px;border-bottom:1px solid var(--line)}
+.sec h2{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px}
+textarea{width:100%;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical;background:#fff;color:var(--ink)}
+#text{min-height:200px;font-family:inherit;font-size:13px}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+select,input[type=number],input[type=text]{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:5px;background:#fff;max-width:210px}
+button{font:inherit;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.swatches{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
+.swatches input{width:100%;height:26px;border:1px solid var(--line);border-radius:4px;padding:0;background:none}
+.swatches span{font-size:9px;color:var(--mute);text-align:center;display:block}
+#costbox .total{font-size:26px;font-weight:700}
+#costbox table{width:100%;font-size:12px;color:var(--mute)}
+#costbox td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#bar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.chip.running{border-color:var(--warn);color:var(--warn);animation:pulse 1.2s infinite}
+.chip.done{border-color:var(--ok);color:var(--ok)}
+.chip.error{border-color:var(--acc);color:var(--acc)}
+@keyframes pulse{50%{opacity:.45}}
+#act{display:none;align-items:center;gap:12px;padding:10px 16px;background:#FFF8E6;border-bottom:1px solid #F1DFA8;font-size:14px}
+#act.on{display:flex}#act.ok{background:#EAF7EF;border-color:#BFE3CC}
+#act .spin{width:16px;height:16px;border:2.5px solid #E8C25A;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;flex:none}
+#act.ok .spin{display:none}
+#act .det{color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#act .el{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mute);font-size:12.5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#live{font:11.5px/1.45 ui-monospace,Menlo,monospace;background:#fbfbfc;border:1px solid var(--line);border-radius:6px;padding:8px;max-height:190px;overflow:auto;white-space:pre-wrap;color:#374151}
+.dlgrid{display:flex;flex-wrap:wrap;gap:6px}.dlgrid a{text-decoration:none}
+#tabs{display:flex;gap:2px;padding:0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+#tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;padding:9px 12px;color:var(--mute);background:none}
+#tabs button.on{color:var(--ink);border-bottom-color:var(--pri);font-weight:600}
+#view{flex:1;overflow:auto;padding:16px}
+.tab{display:none}.tab.on{display:block}
+.imgwrap{position:relative;display:inline-block;max-width:100%;background:#fff;border:1px solid var(--line);user-select:none}
+.imgwrap img{display:block;max-width:100%;height:auto}
+.region{position:absolute;border:2px solid var(--acc);background:rgba(181,29,26,.08)}
+.region b{position:absolute;top:-10px;left:-10px;background:var(--acc);color:#fff;font-size:11px;border-radius:50%;width:20px;height:20px;display:grid;place-items:center}
+#edits{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.req{border:1px solid var(--line);border-radius:6px;padding:8px;margin-bottom:8px;background:#fff}
+.req textarea{min-height:54px;font-family:inherit}
+.hint{color:var(--mute);font-size:12px}
+.err{color:var(--acc);white-space:pre-wrap;font:12px ui-monospace,monospace}
+pre{white-space:pre;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px;font:12px/1.4 ui-monospace,Menlo,monospace}
+#cmp{position:relative;display:inline-block;max-width:100%;border:1px solid var(--line);background:#fff}
+#cmp img{display:block;max-width:100%}
+#cmpTop{position:absolute;inset:0;width:100%;height:100%}
+.vers{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.vers div{border:1px solid var(--line);border-radius:6px;padding:6px;background:#fff;font-size:12px}
+.vers img{width:100%;border:1px solid var(--line)}
+@media (max-width:900px){body{flex-direction:column;overflow:auto;height:auto}#left{width:100%}#edits{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside id="left">
+  <h1>Figure One Generator</h1>
+  <div class="sec">
+    <h2>Context</h2>
+    <textarea id="text" placeholder="Paste an abstract, a paragraph, notes... anything that describes the paper."></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="pri" id="go">Generate new figure</button>
+      <button id="rerunAll" title="Re-run the open run from the start with these options">Re-run open run</button>
+    </div>
+  </div>
+  <div class="sec">
+    <h2>Options</h2>
+    <label>Palette <select id="palette"></select></label>
+    <div class="swatches" id="swatches"></div>
+    <div class="row" style="margin-top:6px"><button id="applyPal" title="Rewrite the colour block of the current TikZ; no API call">Apply palette to current figure (free)</button></div>
+    <label>Aspect ratio <select id="aspect"></select></label>
+    <label>Printed width (in) <input type="number" id="width" step="0.05" min="2" max="14"></label>
+    <label>Image size <select id="isize"><option>1K</option><option>2K</option><option>4K</option></select></label>
+    <label>Font <select id="font"></select></label>
+    <label>Refine passes <input type="number" id="iters" min="0" max="6"></label>
+    <label>ASCII model <select id="m_ascii"></select></label>
+    <label>Image model <select id="m_image"></select></label>
+    <label>TikZ model <select id="m_tikz"></select></label>
+    <label>Edit agent <select id="m_edit"></select></label>
+    <label style="display:block">Extra instructions<textarea id="notes" style="min-height:48px;font-family:inherit;margin-top:4px" placeholder="e.g. left-to-right, three panels, emphasise the 3x speed-up"></textarea></label>
+  </div>
+  <div class="sec" id="costbox">
+    <h2>Cost of this figure</h2>
+    <div class="total" id="total">$0.0000</div>
+    <table id="costs"></table>
+    <div class="hint">OpenRouter calls are the exact billed amounts. Edit-agent cost is what <code>claude -p</code> reports (notional on a subscription login).</div>
+  </div>
+  <div class="sec">
+    <h2>Runs</h2>
+    <select id="runs" style="max-width:100%;width:100%"></select>
+  </div>
+</aside>
+<main id="main">
+  <div id="bar"><b id="rid">No run open</b><span id="chips"></span><span id="status" class="hint"></span><span class="err" id="error"></span></div>
+  <div id="act"><div class="spin"></div><div style="min-width:0"><b id="actPhase"></b><div class="det" id="actDet"></div></div><span class="el" id="actEl"></span></div>
+  <nav id="tabs"></nav>
+  <div id="view">
+    <section class="tab" data-tab="Figure">
+      <div id="edits">
+        <div>
+          <div class="hint" style="margin-bottom:6px">TikZ render. Drag a box over what you want changed, then describe the change on the right. Requests are batched; Send runs one <code>claude -p</code> edit, then recompiles (or re-runs the pipeline if the agent decides the layout must change).</div>
+          <div class="imgwrap" id="fig"><img id="render" alt=""></div>
+        </div>
+        <div>
+          <div id="reqs"></div>
+          <div class="row">
+            <button id="addWhole">+ Request for whole figure</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="pri" id="send">Send to Claude</button>
+            <button id="cancel">Cancel edit</button>
+          </div>
+          <div id="lastEdit" class="hint" style="margin-top:10px"></div>
+          <h3 style="font-size:12px;margin:16px 0 6px">Live activity</h3>
+          <div id="live"></div>
+          <h3 style="font-size:12px;margin:18px 0 6px">Download</h3>
+          <div class="dlgrid" id="dl"></div>
+          <div class="hint" style="margin-top:6px"><b>TikZ (.tex)</b> is self-contained: it needs only <code>\usepackage{tikz}</code>, then <code>\def\figonedir{fig1/}\input{fig1/figure_body.tex}</code>. If it uses raster icons, keep its <code>crops/</code> folder next to it; the <b>.zip</b> has both plus a compiling example. PDF, EPS and SVG are vector.</div>
+        </div>
+      </div>
+    </section>
+    <section class="tab" data-tab="Compare">
+      <div class="row" style="margin-bottom:8px"><span class="hint">Nano Banana (below) vs TikZ (above). Slide:</span><input type="range" id="slider" min="0" max="100" value="50" style="width:260px"><label style="margin:0"><input type="checkbox" id="blend"> 50% blend</label></div>
+      <div id="cmp"><img id="cmpBase" alt=""><img id="cmpTop" alt=""></div>
+    </section>
+    <section class="tab" data-tab="Image">
+      <div class="hint" style="margin-bottom:6px">Nano Banana output (the target the TikZ is traced from).</div>
+      <div class="imgwrap"><img id="source" alt=""></div>
+      <details style="margin-top:10px"><summary class="hint">Image prompt</summary><pre id="iprompt"></pre></details>
+      <div class="row" style="margin-top:10px"><button id="rerunTikz">Re-trace TikZ from this image</button><button id="rerunRefine">Run more refine passes</button></div>
+    </section>
+    <section class="tab" data-tab="ASCII">
+      <div class="hint" style="margin-bottom:6px">Layout from Claude. Edit it freely, then regenerate the image (and TikZ) from it.</div>
+      <textarea id="ascii" style="min-height:380px;white-space:pre;overflow:auto"></textarea>
+      <div class="hint" style="margin:8px 0 4px">Designer notes</div><pre id="anotes"></pre>
+      <div class="row"><button class="pri" id="rerunImage">Regenerate image + TikZ from this ASCII</button></div>
+    </section>
+    <section class="tab" data-tab="TikZ">
+      <div class="hint" style="margin-bottom:6px">figure_body.tex: self-contained, <code>\input</code> it inside a <code>figure*</code>. Saving recompiles (a version snapshot is kept).</div>
+      <textarea id="tex" style="min-height:520px"></textarea>
+      <div class="row" style="margin-top:8px"><button class="pri" id="saveTex">Save &amp; compile</button><span class="err" id="texErr"></span></div>
+    </section>
+    <section class="tab" data-tab="Versions"><div class="vers" id="vers"></div></section>
+    <section class="tab" data-tab="Log"><pre id="log" style="max-height:75vh"></pre></section>
+  </div>
+</main>
+<script>
+const T = (() => { const m = location.hash.match(/t=([^&]+)/); if (m) { try { sessionStorage.setItem('fig1t', m[1]) } catch (e) {} return m[1] } try { return sessionStorage.getItem('fig1t') || '' } catch (e) { return '' } })();
+const $ = id => document.getElementById(id);
+const api = async (path, body) => {
+  const r = await fetch(path, body === undefined ? { headers: { 'X-Token': T } } :
+    { method: 'POST', headers: { 'X-Token': T, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+};
+const file = (name, v) => `/files/${cur}/${name}?t=${encodeURIComponent(T)}&v=${v || 0}`;
+let CFG, cur = null, last = null, reqs = [], timer = null, texDirty = false, asciiDirty = false;
+
+const TABS = ['Figure', 'Compare', 'Image', 'ASCII', 'TikZ', 'Versions', 'Log'];
+TABS.forEach(t => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => tab(t); $('tabs').appendChild(b) });
+function tab(t) {
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.textContent === t));
+  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.dataset.tab === t));
+  try { localStorage.setItem('fig1tab', t) } catch (e) {}
+}
+tab((() => { try { return localStorage.getItem('fig1tab') } catch (e) { return null } })() || 'Figure');
+
+function fillSelect(el, items, val) { el.innerHTML = items.map(i => `<option>${i}</option>`).join(''); if (val) el.value = val }
+function swatches(pal) {
+  $('swatches').innerHTML = CFG.roles.map(r => `<div><input type="color" data-role="${r}" value="#${pal[r]}"><span>${r}</span></div>`).join('');
+}
+function options() {
+  const colors = {}; const base = CFG.palettes[$('palette').value];
+  document.querySelectorAll('#swatches input').forEach(i => { const v = i.value.slice(1).toUpperCase(); if (v !== base[i.dataset.role]) colors[i.dataset.role] = v });
+  return {
+    palette: $('palette').value, colors, aspect: $('aspect').value, width_in: +$('width').value, image_size: $('isize').value,
+    font: $('font').value, refine_iters: +$('iters').value, notes: $('notes').value,
+    models: { ascii: $('m_ascii').value, image: $('m_image').value, tikz: $('m_tikz').value, edit: $('m_edit').value },
+  };
+}
+function setOptions(o) {
+  $('palette').value = o.palette; const pal = { ...CFG.palettes[o.palette] }; Object.assign(pal, o.colors || {}); swatches(pal);
+  $('aspect').value = o.aspect; $('width').value = o.width_in; $('isize').value = o.image_size; $('font').value = o.font;
+  $('iters').value = o.refine_iters; $('notes').value = o.notes || '';
+  for (const k of ['ascii', 'image', 'tikz', 'edit']) if (o.models && o.models[k]) $('m_' + k).value = o.models[k];
+}
+
+async function init() {
+  CFG = await api('/api/config');
+  fillSelect($('palette'), Object.keys(CFG.palettes)); fillSelect($('aspect'), CFG.aspects); fillSelect($('font'), CFG.fonts);
+  for (const k of ['ascii', 'image', 'tikz', 'edit']) fillSelect($('m_' + k), CFG.models[k]);
+  setOptions(CFG.defaults);
+  $('palette').onchange = () => swatches(CFG.palettes[$('palette').value]);
+  await loadRuns();
+  const fromHash = (location.hash.match(/run=([^&]+)/) || [])[1];
+  const runs = [...$('runs').options].map(o => o.value).filter(Boolean);
+  if (fromHash || runs.length) open(fromHash || runs[0]);
+}
+async function loadRuns(sel) {
+  const runs = await api('/api/runs');
+  $('runs').innerHTML = '<option value="">— open a run —</option>' + runs.map(r => `<option>${r}</option>`).join('');
+  if (sel || cur) $('runs').value = sel || cur;
+}
+$('runs').onchange = e => e.target.value && open(e.target.value);
+
+function open(id) { cur = id; last = null; reqs = []; texDirty = asciiDirty = false; drawReqs(); poll(true) }
+
+async function poll(first) {
+  clearTimeout(timer);
+  if (!cur) return;
+  let s;
+  try { s = await api('/api/runs/' + cur) } catch (e) { $('error').textContent = e.message; timer = setTimeout(poll, 4000); return }
+  render(s, first);
+  const active = s.busy || ['running', 'editing'].includes(s.state.status);
+  timer = setTimeout(poll, active ? 1000 : 5000);
+}
+
+function render(s, first) {
+  const st = s.state, prev = last; last = s;
+  $('rid').textContent = s.id;
+  if (first) { $('text').value = s.input; setOptions(s.options) }
+  $('chips').innerHTML = Object.entries(st.stages || {}).map(([k, v]) => `<span class="chip ${v}">${k}</span>`).join(' ') +
+    (st.status === 'editing' ? ' <span class="chip running">claude edit</span>' : '');
+  $('status').textContent = st.status || '';
+  $('error').textContent = st.error || (st.compile_error ? 'compile error (see Log)' : '');
+  const busy = s.busy || ['running', 'editing'].includes(st.status);
+  ['send', 'rerunAll', 'rerunImage', 'rerunTikz', 'rerunRefine', 'saveTex', 'applyPal'].forEach(b => $(b).disabled = busy);
+  $('cancel').disabled = st.status !== 'editing';
+  // costs
+  $('total').textContent = '$' + s.costs.total.toFixed(4);
+  $('costs').innerHTML = Object.entries(s.costs.by_stage).map(([k, v]) => `<tr><td>${k}</td><td>$${v.toFixed(4)}</td></tr>`).join('');
+  // images
+  const v = st.render_version || 0, has = f => s.files.includes(f);
+  if (has('render.png')) { if ($('render').dataset.v != v) { $('render').src = file('render.png', v); $('render').dataset.v = v } } else $('render').removeAttribute('src');
+  const sv = st.source_version || 0;
+  if (has('source.png') && $('source').dataset.v != sv) { $('source').src = $('cmpBase').src = file('source.png', sv); $('source').dataset.v = sv }
+  if (has('render.png') && $('cmpTop').dataset.v != v) { $('cmpTop').src = file('render.png', v); $('cmpTop').dataset.v = v }
+  $('iprompt').textContent = s.image_prompt || '';
+  if (!asciiDirty) $('ascii').value = s.ascii;
+  $('anotes').textContent = s.notes;
+  if (!texDirty) $('tex').value = s.tikz;
+  $('log').textContent = s.log; if (first || (prev && prev.log !== s.log)) $('log').scrollTop = 1e9;
+  const le = (s.edits || []).slice(-1)[0];
+  $('lastEdit').innerHTML = le ? `<b>Last edit:</b> ${esc(le.summary)}` : '';
+  const ex = (f, label, q = '') => `<a href="/export/${cur}/${f}?t=${encodeURIComponent(T)}${q}"><button>${label}</button></a>`;
+  $('dl').innerHTML = has('figure_body.tex') ? [ex('tex', 'TikZ (.tex)'), ex('zip', 'TikZ + icons (.zip)'), ex('pdf', 'PDF'), ex('eps', 'EPS'),
+    ex('svg', 'SVG'), ex('png', 'PNG 300 dpi', '&dpi=300'), ex('png', 'PNG 600 dpi', '&dpi=600')].join('') : '<span class="hint">Available once the TikZ exists.</span>';
+  showActivity(st, busy);
+  const lines = (s.log || '').trim().split('\n'); $('live').textContent = lines.slice(-10).join('\n'); $('live').scrollTop = 1e9;
+  $('vers').innerHTML = (s.versions || []).slice().reverse().map(x =>
+    `<div><img src="${file('versions/v' + String(x.v).padStart(3, '0') + '.png')}" onerror="this.remove()"><br><b>v${x.v}</b> ${esc(x.label)}<br><button onclick="restore(${x.v})">Restore</button></div>`).join('') || '<span class="hint">No versions yet.</span>';
+  if (prev && prev.state.status !== st.status && ['done', 'error'].includes(st.status)) loadRuns();
+}
+let actSince = null, pending = null;
+function showActivity(st, busy) {
+  const a = st.activity, ev = st.last_event, el = $('act');
+  if (busy && a) { pending = null; el.className = 'on'; $('actPhase').textContent = a.phase; $('actDet').textContent = a.detail || ''; actSince = a.since }
+  else if (pending) { el.className = 'on'; $('actPhase').textContent = pending; $('actDet').textContent = 'waiting for the server...'; actSince = actSince || Date.now() / 1000 }
+  else if (ev && Date.now() / 1000 - ev.t < 120) { el.className = 'on ok'; $('actPhase').textContent = '✓ ' + ev.text; $('actDet').textContent = new Date(ev.t * 1000).toLocaleTimeString() + ' (the figure on the left is up to date)'; actSince = null }
+  else { el.className = ''; actSince = null }
+  tick();
+}
+function tick() { if (!actSince) { $('actEl').textContent = ''; return } const s = Math.max(0, Math.round(Date.now() / 1000 - actSince)); $('actEl').textContent = (s >= 60 ? Math.floor(s / 60) + 'm ' : '') + (s % 60) + 's' }
+setInterval(tick, 1000);
+const esc = s => String(s || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+
+// ---- region requests on the render ----
+let drag = null;
+const fig = $('fig');
+function toPx(e) {
+  const img = $('render'), r = img.getBoundingClientRect();
+  const sx = img.naturalWidth / r.width, sy = img.naturalHeight / r.height;
+  return [Math.max(0, Math.min(img.naturalWidth, (e.clientX - r.left) * sx)), Math.max(0, Math.min(img.naturalHeight, (e.clientY - r.top) * sy))];
+}
+fig.addEventListener('mousedown', e => { if (!$('render').naturalWidth || e.button) return; e.preventDefault(); drag = { a: toPx(e), el: document.createElement('div') }; drag.el.className = 'region'; fig.appendChild(drag.el) });
+window.addEventListener('mousemove', e => { if (!drag) return; drag.b = toPx(e); place(drag.el, box(drag.a, drag.b)) });
+window.addEventListener('mouseup', () => {
+  if (!drag) return; const d = drag; drag = null; d.el.remove();
+  if (!d.b) return; const b = box(d.a, d.b); if (b[2] - b[0] < 6 || b[3] - b[1] < 6) return;
+  reqs.push({ text: '', region: b.map(Math.round) }); drawReqs(true);
+});
+const box = (a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+function place(el, b) {
+  const img = $('render'), W = img.naturalWidth, H = img.naturalHeight;
+  Object.assign(el.style, { left: b[0] / W * 100 + '%', top: b[1] / H * 100 + '%', width: (b[2] - b[0]) / W * 100 + '%', height: (b[3] - b[1]) / H * 100 + '%' });
+}
+function drawReqs(focus) {
+  fig.querySelectorAll('.region').forEach(e => e.remove());
+  reqs.forEach((r, i) => { if (r.region) { const el = document.createElement('div'); el.className = 'region'; el.innerHTML = `<b>${i + 1}</b>`; place(el, r.region); fig.appendChild(el) } });
+  $('reqs').innerHTML = reqs.map((r, i) => `<div class="req"><div class="row" style="justify-content:space-between"><b>${i + 1}. ${r.region ? 'region ' + r.region.join(',') : 'whole figure'}</b><button onclick="delReq(${i})">✕</button></div>
+    <textarea data-i="${i}" placeholder="What should change here?">${esc(r.text)}</textarea></div>`).join('') || '<div class="hint">No requests yet. Drag on the figure to add one.</div>';
+  $('reqs').querySelectorAll('textarea').forEach(t => t.oninput = () => reqs[t.dataset.i].text = t.value);
+  if (focus) { const ts = $('reqs').querySelectorAll('textarea'); ts[ts.length - 1].focus() }
+}
+window.delReq = i => { reqs.splice(i, 1); drawReqs() };
+$('render').onload = () => drawReqs();
+$('addWhole').onclick = () => { reqs.push({ text: '', region: null }); drawReqs(true) };
+$('send').onclick = () => act(async () => {
+  const r = reqs.filter(x => x.text.trim()); if (!r.length) throw new Error('Write at least one request');
+  pending = `Sending ${r.length} request(s) to Claude`; actSince = Date.now() / 1000; showActivity(last.state, false);
+  await api(`/api/runs/${cur}/edit`, { requests: r, model: $('m_edit').value }); reqs = []; drawReqs();
+});
+$('cancel').onclick = () => act(() => api(`/api/runs/${cur}/cancel`, {}));
+
+// ---- compare ----
+function cmp() { const v = $('slider').value; $('cmpTop').style.clipPath = $('blend').checked ? 'none' : `inset(0 ${100 - v}% 0 0)`; $('cmpTop').style.opacity = $('blend').checked ? .5 : 1 }
+$('slider').oninput = cmp; $('blend').onchange = cmp; cmp();
+
+// ---- actions ----
+async function act(fn) { try { $('error').textContent = ''; await fn(); poll() } catch (e) { pending = null; $('error').textContent = e.message; if (last) showActivity(last.state, false) } }
+$('go').onclick = () => act(async () => {
+  const text = $('text').value.trim(); if (!text) throw new Error('Paste some text first');
+  const r = await api('/api/runs', { text, options: options() }); await loadRuns(r.id); open(r.id); tab('Log');
+});
+const rerun = (from, extra = {}) => act(() => { pending = `Starting pipeline from "${from}"`; actSince = Date.now() / 1000; return api(`/api/runs/${cur}/rerun`, { from, options: options(), ...extra }) });
+$('rerunAll').onclick = () => rerun('ascii', { input: $('text').value });
+$('rerunImage').onclick = () => { asciiDirty = false; rerun('image', { ascii: $('ascii').value }) };
+$('rerunTikz').onclick = () => rerun('tikz');
+$('rerunRefine').onclick = () => rerun('refine');
+$('ascii').oninput = () => asciiDirty = true;
+$('tex').oninput = () => texDirty = true;
+$('saveTex').onclick = () => act(async () => { const r = await api(`/api/runs/${cur}/tex`, { tex: $('tex').value }); texDirty = false; $('texErr').textContent = r.ok ? '' : (r.error || 'compile failed') });
+$('applyPal').onclick = () => act(() => { const o = options(); return api(`/api/runs/${cur}/palette`, { palette: o.palette, colors: o.colors }) });
+window.restore = v => act(() => api(`/api/runs/${cur}/restore`, { v }));
+init().catch(e => $('error').textContent = 'Cannot reach server (' + e.message + '). Open the URL printed in the terminal.');
+</script>
+</body>
+</html>

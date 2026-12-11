@@ -1,0 +1,13 @@
+# secrets and local state
+.env
+.env.*
+!.env.example
+.fig1_token
+
+# generated figures (each run is a folder here)
+runs/
+
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store
